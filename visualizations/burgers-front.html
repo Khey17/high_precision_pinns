@@ -1,0 +1,104 @@
+<section id="burgers-front">
+  <style>
+    #burgers-front { display: grid; gap: var(--font-size-base); }
+    #burgers-front svg { display: block; width: 100%; height: 220px; }
+    #burgers-front svg text { fill: var(--muted-foreground); }
+    #burgers-front fieldset { margin: 0; border: 0; padding: 0; min-width: 0; }
+  </style>
+  <h3>Velocity near the Burgers front</h3>
+  <svg role="img" aria-labelledby="burgers-curve-title burgers-curve-desc">
+    <title id="burgers-curve-title">Exact Burgers solution near the origin</title>
+    <desc id="burgers-curve-desc">Velocity is positive to the left, zero at the origin and negative to the right.</desc>
+    <g data-axes></g>
+    <path data-curve fill="none" stroke="var(--viz-series-1, var(--primary))" stroke-width="2.5"></path>
+  </svg>
+  <fieldset>
+    <div class="viz-row">
+      <label class="form-label" for="burgers-front-time">Time <i>t</i> = <output class="tabular-nums" for="burgers-front-time" data-time>0.900</output></label>
+      <span aria-live="polite">Slope at <i>x</i> = 0 is <output class="tabular-nums" data-slope>−10</output></span>
+    </div>
+    <input class="form-range" id="burgers-front-time" type="range" min="0.900" max="0.995" step="0.005" value="0.900">
+  </fieldset>
+</section>
+<script>
+(() => {
+  const root = document.getElementById("burgers-front");
+  const svg = root.querySelector("svg");
+  const axes = root.querySelector("[data-axes]");
+  const curve = root.querySelector("[data-curve]");
+  const time = root.querySelector("input");
+  const timeValue = root.querySelector("[data-time]");
+  const slope = root.querySelector("[data-slope]");
+  const svgNamespace = "http://www.w3.org/2000/svg";
+
+  function draw() {
+    const width = Math.floor(svg.clientWidth);
+    if (!width) return;
+
+    const t = Number(time.value);
+    const remaining = 1 - t;
+    const xMax = 0.04;
+    const uMax = 0.36;
+    const left = 42;
+    const right = width - 24;
+    const top = 24;
+    const bottom = 174;
+    const px = x => left + (x + xMax) * (right - left) / (2 * xMax);
+    const py = u => top + (uMax - u) * (bottom - top) / (2 * uMax);
+
+    function addAxisMark(tag, attributes, label) {
+      const element = document.createElementNS(svgNamespace, tag);
+      for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+      if (label !== undefined) {
+        element.setAttribute("class", "text-small");
+        element.textContent = label;
+      }
+      axes.append(element);
+    }
+
+    svg.setAttribute("viewBox", `0 0 ${width} 220`);
+    axes.replaceChildren();
+    for (const u of [-0.3, 0, 0.3]) {
+      const y = py(u);
+      addAxisMark("line", { x1: left, x2: right, y1: y, y2: y, stroke: "var(--border)" });
+      addAxisMark("text", { x: left - 6, y: y + 4, "text-anchor": "end" }, String(u));
+    }
+    addAxisMark("line", { x1: px(0), x2: px(0), y1: top, y2: bottom, stroke: "var(--border)" });
+    for (const x of [-xMax, 0, xMax]) {
+      addAxisMark("text", { x: px(x), y: bottom + 16, "text-anchor": "middle" }, String(x));
+    }
+    addAxisMark("text", { x: left, y: 14 }, "Velocity u(x,t)");
+    addAxisMark("text", { x: px(0), y: 211, "text-anchor": "middle" }, "Position x");
+
+    const path = [];
+    const sampleCount = 400;
+    for (let index = 0; index <= sampleCount; index += 1) {
+      const x = xMax * (2 * index / sampleCount - 1);
+      const y = x / remaining ** 1.5;
+      // The exact profile is minus the real root of q + q³ = y.
+      const q = 2 / Math.sqrt(3) * Math.sinh(Math.asinh(3 * Math.sqrt(3) * y / 2) / 3);
+      const u = -Math.sqrt(remaining) * q;
+      path.push(`${index === 0 ? "M" : "L"}${px(x).toFixed(2)} ${py(u).toFixed(2)}`);
+    }
+    curve.setAttribute("d", path.join(" "));
+    timeValue.textContent = t.toFixed(3);
+    slope.textContent = `−${(1 / remaining).toLocaleString("en-US", { maximumFractionDigits: 1 })}`;
+  }
+
+  function restore(state) {
+    const value = state?.modelContent?.time;
+    if (Number.isFinite(value) && value >= Number(time.min) && value <= Number(time.max)) {
+      time.value = String(value);
+    }
+    draw();
+  }
+
+  time.addEventListener("input", draw);
+  time.addEventListener("change", () => {
+    window.openai?.setWidgetState?.({ modelContent: { time: Number(time.value) } })?.catch(() => {});
+  });
+  window.addEventListener("openai:set_globals", event => restore(event.detail?.globals?.widgetState));
+  new ResizeObserver(draw).observe(svg);
+  restore(window.openai?.widgetState);
+})();
+</script>

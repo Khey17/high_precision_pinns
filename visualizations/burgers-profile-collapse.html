@@ -1,0 +1,148 @@
+<section id="burgers-profile-collapse">
+  <style>
+    #burgers-profile-collapse { display: grid; gap: calc(var(--font-size-base) * 0.65); }
+    #burgers-profile-collapse .burgers-plot { display: block; width: 100%; height: 222px; }
+    #burgers-profile-collapse .burgers-plot text { fill: var(--muted-foreground); }
+    #burgers-profile-collapse .burgers-key { display: inline-flex; align-items: center; gap: 0.35em; }
+    #burgers-profile-collapse .burgers-key[hidden] { display: none; }
+    #burgers-profile-collapse .burgers-key svg { width: 22px; height: 8px; }
+  </style>
+  <h3>Three snapshots of the same Burgers wave</h3>
+  <div class="viz-row" role="group" aria-label="Plot coordinates">
+    <button type="button" class="btn" data-view="physical" aria-pressed="true">Original axes</button>
+    <button type="button" class="btn" data-view="rescaled" aria-pressed="false">Rescaled axes</button>
+  </div>
+  <svg class="burgers-plot" role="img" aria-labelledby="burgers-collapse-title burgers-collapse-desc">
+    <title id="burgers-collapse-title">Exact velocity at three times</title>
+    <desc id="burgers-collapse-desc">All three curves pass through zero. Later curves are steeper at the center.</desc>
+    <g data-axes></g>
+    <path data-trace stroke="var(--viz-series-1, var(--blue))" stroke-dasharray="6 4" fill="none" stroke-width="2.5"></path>
+    <path data-trace stroke="var(--viz-series-2, var(--orange))" stroke-dasharray="2 4" fill="none" stroke-width="2.5"></path>
+    <path data-trace stroke="var(--viz-series-3, var(--purple))" fill="none" stroke-width="2.5"></path>
+    <circle r="3" fill="var(--foreground)" data-origin></circle>
+  </svg>
+  <div class="viz-row text-small" data-legend aria-live="polite">
+    <span class="burgers-key" data-individual>
+      <svg aria-hidden="true"><line x2="22" y1="4" y2="4" stroke="var(--viz-series-1, var(--blue))" stroke-dasharray="6 4" stroke-width="2.5"></line></svg>
+      <span>t = 0.9</span>
+    </span>
+    <span class="burgers-key" data-individual>
+      <svg aria-hidden="true"><line x2="22" y1="4" y2="4" stroke="var(--viz-series-2, var(--orange))" stroke-dasharray="2 4" stroke-width="2.5"></line></svg>
+      <span>t = 0.98</span>
+    </span>
+    <span class="burgers-key">
+      <svg aria-hidden="true"><line x2="22" y1="4" y2="4" stroke="var(--viz-series-3, var(--purple))" stroke-width="2.5"></line></svg>
+      <span data-legend-last>t = 0.995</span>
+    </span>
+  </div>
+</section>
+<script>
+(() => {
+  const root = document.getElementById("burgers-profile-collapse");
+  const svg = root.querySelector(".burgers-plot");
+  const axes = root.querySelector("[data-axes]");
+  const origin = root.querySelector("[data-origin]");
+  const traces = [...root.querySelectorAll("[data-trace]")];
+  const buttons = [...root.querySelectorAll("[data-view]")];
+  const individual = root.querySelectorAll("[data-individual]");
+  const last = root.querySelector("[data-legend-last]");
+  const times = [0.9, 0.98, 0.995];
+  const ns = "http://www.w3.org/2000/svg";
+  let view = "physical";
+
+  function mark(tag, attrs, label) {
+    const element = document.createElementNS(ns, tag);
+    for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
+    if (label !== undefined) {
+      element.setAttribute("class", "text-small");
+      element.textContent = String(label);
+    }
+    axes.append(element);
+  }
+
+  function profile(y) {
+    // In the normalized lambda = 0.5 profile, U is minus the real root of q + q³ = y.
+    return -2 / Math.sqrt(3) * Math.sinh(Math.asinh(3 * Math.sqrt(3) * y / 2) / 3);
+  }
+
+  function draw(animate = false) {
+    const width = Math.floor(svg.clientWidth);
+    if (!width) return;
+
+    const rescaled = view === "rescaled";
+    const positionLimit = rescaled ? 2 : 0.04;
+    const velocityLimit = rescaled ? 1.1 : 0.36;
+    const left = 46;
+    const right = width - 23;
+    const top = 25;
+    const bottom = 178;
+    const sx = pos => left + (pos / positionLimit + 1) * (right - left) / 2;
+    const sy = vel => top + (1 - vel / velocityLimit) * (bottom - top) / 2;
+
+    svg.setAttribute("viewBox", `0 0 ${width} 222`);
+    axes.replaceChildren();
+    for (const value of rescaled ? [-1, 0, 1] : [-0.3, 0, 0.3]) {
+      const y = sy(value);
+      mark("line", { x1: left, x2: right, y1: y, y2: y, stroke: "var(--border)" });
+      mark("text", { x: left - 6, y: y + 4, "text-anchor": "end" }, value);
+    }
+    mark("line", { x1: sx(0), x2: sx(0), y1: top, y2: bottom, stroke: "var(--border)" });
+    for (const value of [-positionLimit, 0, positionLimit]) {
+      mark("text", { x: sx(value), y: bottom + 16, "text-anchor": "middle" }, value);
+    }
+    mark("text", { x: left, y: 14 }, rescaled ? "Rescaled velocity U" : "Velocity u");
+    mark("text", { x: sx(0), y: 214, "text-anchor": "middle" }, rescaled ? "Rescaled position y" : "Position x");
+    origin.setAttribute("cx", sx(0));
+    origin.setAttribute("cy", sy(0));
+
+    for (const [index, trace] of traces.entries()) {
+      const remaining = 1 - times[index];
+      const data = Array.from({ length: 401 }, (_, point) => {
+        const horizontal = positionLimit * (point / 200 - 1);
+        const vertical = rescaled
+          ? profile(horizontal)
+          : Math.sqrt(remaining) * profile(horizontal / remaining ** 1.5);
+        return `${point ? "L" : "M"}${sx(horizontal).toFixed(2)} ${sy(vertical).toFixed(2)}`;
+      }).join(" ");
+      const previous = trace.getAttribute("d");
+      trace.replaceChildren();
+      trace.setAttribute("d", data);
+      if (animate && previous && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const transition = document.createElementNS(ns, "animate");
+        transition.setAttribute("attributeName", "d");
+        transition.setAttribute("from", previous);
+        transition.setAttribute("to", data);
+        transition.setAttribute("dur", "0.25s");
+        trace.append(transition);
+        transition.beginElement?.();
+      }
+    }
+
+    for (const entry of individual) entry.hidden = rescaled;
+    last.textContent = rescaled ? "All three times" : "t = 0.995";
+    svg.querySelector("title").textContent = rescaled ? "Rescaled Burgers profile" : "Exact velocity at three times";
+    svg.querySelector("desc").textContent = rescaled
+      ? "The three curves coincide after rescaling both axes."
+      : "All three curves pass through zero. Later curves are steeper at the center.";
+  }
+
+  function setView(selected, animate) {
+    view = selected === "rescaled" ? "rescaled" : "physical";
+    for (const button of buttons) button.setAttribute("aria-pressed", button.dataset.view === view);
+    draw(animate);
+  }
+
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      if (view === button.dataset.view) return;
+      setView(button.dataset.view, true);
+      window.openai?.setWidgetState?.({ modelContent: { view } })?.catch(() => {});
+    });
+  }
+  window.addEventListener("openai:set_globals", event => {
+    setView(event.detail?.globals?.widgetState?.modelContent?.view, false);
+  });
+  new ResizeObserver(() => draw()).observe(svg);
+  setView(window.openai?.widgetState?.modelContent?.view, false);
+})();
+</script>

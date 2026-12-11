@@ -1,0 +1,26 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+.DS_Store
+.venv/
+build/
+dist/
+*.egg-info/
+
+# Local copies and drafts
+/1920x1080-Option-1A.pptx
+/2506.19243v1.pdf
+/proposal.tex
+/report.tex
+/report.pdf
+/burgers_talk.pptx
+/burgers_presentation.pptx
+/REPRODUCING.md
+/scripts/make_presentation.py
+/scripts/run_burgers_remaining.sh
+
+# Generated runs and additional report figures
+/results/
+/figures/burgers_spacetime.png
+/figures/burgers_spacetime_comparison.png
