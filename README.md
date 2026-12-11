@@ -1,8 +1,6 @@
 # High Precision PINNs for Burgers Profiles
 
-Yao Cai and Karthikheyaa Kurra
-
-We reproduced four experiments from Wang et al. on the one dimensional Burgers equation and tested whether changing the network or the sampling rule improved the result. The PINN learns a rescaled velocity profile as the physical velocity gradient steepens. Burgers has an exact solution in this setting, so we can check the predicted profile as well as the equation residual.
+Reproduced four experiments from Wang et al. on the one dimensional Burgers equation and tested whether changing the network or the sampling rule improved the result. The PINN learns a rescaled velocity profile as the physical velocity gradient steepens. Burgers has an exact solution in this setting, so we can check the predicted profile as well as the equation residual.
 
 [Original paper](https://arxiv.org/abs/2506.19243v1) · [Authors’ code](https://github.com/RoyWangyx/High%2Dprecision%2DPINNs%2Dunbounded%2Ddomains%2D)
 
