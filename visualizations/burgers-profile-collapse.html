@@ -1,13 +1,14 @@
-<section id="burgers-profile-collapse">
-  <style>
-    #burgers-profile-collapse { display: grid; gap: calc(var(--font-size-base) * 0.65); }
-    #burgers-profile-collapse .burgers-plot { display: block; width: 100%; height: 222px; }
-    #burgers-profile-collapse .burgers-plot text { fill: var(--muted-foreground); }
-    #burgers-profile-collapse .burgers-key { display: inline-flex; align-items: center; gap: 0.35em; }
-    #burgers-profile-collapse .burgers-key[hidden] { display: none; }
-    #burgers-profile-collapse .burgers-key svg { width: 22px; height: 8px; }
-  </style>
-  <h3>Three snapshots of the same Burgers wave</h3>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Three snapshots of the same Burgers wave</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="burgers-profile-collapse">
+  <h1>Three snapshots of the same Burgers wave</h1>
   <div class="viz-row" role="group" aria-label="Plot coordinates">
     <button type="button" class="btn" data-view="physical" aria-pressed="true">Original axes</button>
     <button type="button" class="btn" data-view="rescaled" aria-pressed="false">Rescaled axes</button>
@@ -35,7 +36,8 @@
       <span data-legend-last>t = 0.995</span>
     </span>
   </div>
-</section>
+  <a href="burgers-front.html">Explore the steepening front</a>
+</main>
 <script>
 (() => {
   const root = document.getElementById("burgers-profile-collapse");
@@ -136,13 +138,11 @@
     button.addEventListener("click", () => {
       if (view === button.dataset.view) return;
       setView(button.dataset.view, true);
-      window.openai?.setWidgetState?.({ modelContent: { view } })?.catch(() => {});
     });
   }
-  window.addEventListener("openai:set_globals", event => {
-    setView(event.detail?.globals?.widgetState?.modelContent?.view, false);
-  });
   new ResizeObserver(() => draw()).observe(svg);
-  setView(window.openai?.widgetState?.modelContent?.view, false);
+  setView("physical", false);
 })();
 </script>
+</body>
+</html>

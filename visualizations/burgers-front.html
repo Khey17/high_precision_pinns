@@ -1,12 +1,15 @@
-<section id="burgers-front">
-  <style>
-    #burgers-front { display: grid; gap: var(--font-size-base); }
-    #burgers-front svg { display: block; width: 100%; height: 220px; }
-    #burgers-front svg text { fill: var(--muted-foreground); }
-    #burgers-front fieldset { margin: 0; border: 0; padding: 0; min-width: 0; }
-  </style>
-  <h3>Velocity near the Burgers front</h3>
-  <svg role="img" aria-labelledby="burgers-curve-title burgers-curve-desc">
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Velocity near the Burgers front</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="burgers-front">
+  <h1>Velocity near the Burgers front</h1>
+  <svg class="burgers-plot" role="img" aria-labelledby="burgers-curve-title burgers-curve-desc">
     <title id="burgers-curve-title">Exact Burgers solution near the origin</title>
     <desc id="burgers-curve-desc">Velocity is positive to the left, zero at the origin and negative to the right.</desc>
     <g data-axes></g>
@@ -19,7 +22,8 @@
     </div>
     <input class="form-range" id="burgers-front-time" type="range" min="0.900" max="0.995" step="0.005" value="0.900">
   </fieldset>
-</section>
+  <a href="burgers-profile-collapse.html">See how the rescaled profiles line up</a>
+</main>
 <script>
 (() => {
   const root = document.getElementById("burgers-front");
@@ -85,20 +89,10 @@
     slope.textContent = `−${(1 / remaining).toLocaleString("en-US", { maximumFractionDigits: 1 })}`;
   }
 
-  function restore(state) {
-    const value = state?.modelContent?.time;
-    if (Number.isFinite(value) && value >= Number(time.min) && value <= Number(time.max)) {
-      time.value = String(value);
-    }
-    draw();
-  }
-
   time.addEventListener("input", draw);
-  time.addEventListener("change", () => {
-    window.openai?.setWidgetState?.({ modelContent: { time: Number(time.value) } })?.catch(() => {});
-  });
-  window.addEventListener("openai:set_globals", event => restore(event.detail?.globals?.widgetState));
   new ResizeObserver(draw).observe(svg);
-  restore(window.openai?.widgetState);
+  draw();
 })();
 </script>
+</body>
+</html>

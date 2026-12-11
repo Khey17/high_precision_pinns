@@ -8,6 +8,8 @@ Reproduced four experiments from Wang et al. on the one dimensional Burgers equa
 
 The first two panels show the exact velocity and the Fourier PINN prediction near the front. The third shows their absolute difference. Each time row uses the same profile test points mapped back to physical space.
 
+[Move the time slider](https://khey17.github.io/high_precision_pinns/visualizations/burgers%2Dfront.html) · [Switch between physical and rescaled axes](https://khey17.github.io/high_precision_pinns/visualizations/burgers%2Dprofile%2Dcollapse.html)
+
 ## What we found
 
 * **Burgers baselines.** Building in the known far field trend improved agreement with the exact profiles for both values of λ. The exact case at λ = 0.5 reached a training loss of 2.21 × 10<sup>−19</sup>. [Baseline plots](figures/burgers_reproduction.png)
@@ -35,7 +37,7 @@ The global relative L² profile error was about 1.09 × 10<sup>−9</sup> for al
 
 * [Source](src/high_precision_pinns) contains the Burgers equation, coordinate map, loss, models, and optimizer.
 * [Configs](configs) and [tests](tests) cover the original setup and the extensions.
-* [Figures](figures) show the results. Open the [interactive demos](visualizations) in a browser to see the front steepen and the rescaled curves line up.
+* [Figures](figures) and [demo source](visualizations) accompany the results.
 
 ## Run
 
